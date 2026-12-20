@@ -12,10 +12,10 @@ The TypeScript examples in this guide are compiled and executed by
 
 A chain has one canonical identifier: a `ChainKey`. The registry currently defines:
 
-| Environment | Canonical keys                                                     |
-| ----------- | ------------------------------------------------------------------ |
-| `mainnet`   | `stellar`, `ethereum`, `base`, `arc`                               |
-| `testnet`   | `stellar-testnet`, `sepolia`, `base-sepolia`, `arc-testnet`, `local` |
+| Environment | Canonical keys |
+| --- | --- |
+| `mainnet` | `stellar`, `ethereum`, `base`, `arc` |
+| `testnet` | `stellar-testnet`, `sepolia`, `base-sepolia`, `arc-testnet`, `local` |
 
 `CHAIN_KEYS` lists every canonical key. `isChainKey(value)` is the runtime guard for a value that
 arrived from an environment variable, a URL or saved preferences. `chainByKey(value)` returns the
