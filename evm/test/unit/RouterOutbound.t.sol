@@ -475,7 +475,9 @@ contract RouterOutboundTest is Fixture {
         assertEq(router.flowAvailable(address(usdc), RouteKind.Cctp), 0);
     }
 
-    function test_flow_window_rollover_after_idle_periods_records_only_new_window_and_preserves_lanes() public {
+    function test_flow_window_rollover_after_idle_periods_records_only_new_window_and_preserves_lanes()
+        public
+    {
         uint256 cctpBefore = router.flowAvailable(address(usdc), RouteKind.Cctp);
         uint256 itsBefore = router.flowAvailable(address(usdc), RouteKind.AxelarIts);
         assertEq(cctpBefore, FLOW_LIMIT);

@@ -120,7 +120,14 @@ def cargo_packages(text):
 def lockfile_paths(root):
     paths = []
     for directory, dirs, files in os.walk(root):
-        dirs[:] = sorted(name for name in dirs if name not in {".git", "node_modules", "target"})
+        # Skip git metadata, dependency trees, build output and git submodules. A submodule
+        # carries its own .git file (not directory) and its own lockfiles, which belong to
+        # the upstream project rather than to this repository.
+        dirs[:] = sorted(
+            name for name in dirs
+            if name not in {".git", "node_modules", "target"}
+            and not (Path(directory) / name / ".git").is_file()
+        )
         for filename in sorted(files):
             if filename in {"pnpm-lock.yaml", "package-lock.json", "npm-shrinkwrap.json", "Cargo.lock"}:
                 paths.append(Path(directory) / filename)

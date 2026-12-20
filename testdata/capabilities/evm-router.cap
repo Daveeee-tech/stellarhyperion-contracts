@@ -21,6 +21,7 @@ method MAX_SUPPORTED_INBOUND_AMOUNT
 method MAX_TIMELOCK_DELAY
 method MIN_FLOW_WINDOW
 method MIN_TIMELOCK_DELAY
+method TOKEN_RECOVERY_MANAGER
 method TRANSFER_INTENT_TYPEHASH
 method actionCancelled
 method actionCount

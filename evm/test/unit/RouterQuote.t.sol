@@ -149,9 +149,8 @@ contract RouterQuoteTest is Fixture {
     function test_disabled_route_with_independent_token_does_not_fallback_to_other_route() public {
         _enableRoute(RouteKind.Cctp, false);
 
-        RouteQuote memory fallbackCheck = router.quote(
-            RouteKind.Cctp, address(usdc), AMOUNT, _dest(G_ADDR), STELLAR_DECIMALS
-        );
+        RouteQuote memory fallbackCheck =
+            router.quote(RouteKind.Cctp, address(usdc), AMOUNT, _dest(G_ADDR), STELLAR_DECIMALS);
         assertFalse(fallbackCheck.available);
         assertEq(uint8(fallbackCheck.route), uint8(RouteKind.Cctp));
         assertEq(uint8(fallbackCheck.reason), uint8(QuoteBlocker.RouteDisabled));
@@ -160,9 +159,8 @@ contract RouterQuoteTest is Fixture {
         assertEq(fallbackCheck.destinationAmount, 0);
         assertEq(fallbackCheck.grossAmount, AMOUNT);
 
-        RouteQuoteV2 memory v2 = router.quoteV2(
-            RouteKind.Cctp, address(usdc), AMOUNT, _dest(G_ADDR), STELLAR_DECIMALS
-        );
+        RouteQuoteV2 memory v2 =
+            router.quoteV2(RouteKind.Cctp, address(usdc), AMOUNT, _dest(G_ADDR), STELLAR_DECIMALS);
         assertFalse(v2.quote.available);
         assertEq(uint8(v2.quote.route), uint8(RouteKind.Cctp));
         assertEq(uint8(v2.quote.reason), uint8(QuoteBlocker.RouteDisabled));
@@ -179,22 +177,17 @@ contract RouterQuoteTest is Fixture {
         string memory disabledChain = "stellar-disabled";
         itsRail.setSupported(disabledChain, true);
         Destination memory dest = Destination({
-            chain: disabledChain,
-            strkey: G_ADDR,
-            mappingRevision: 1,
-            remoteDecimals: STELLAR_DECIMALS
+            chain: disabledChain, strkey: G_ADDR, mappingRevision: 1, remoteDecimals: STELLAR_DECIMALS
         });
 
-        RouteQuote memory q =
-            router.quote(RouteKind.Cctp, address(usdc), AMOUNT, dest, STELLAR_DECIMALS);
+        RouteQuote memory q = router.quote(RouteKind.Cctp, address(usdc), AMOUNT, dest, STELLAR_DECIMALS);
         assertFalse(q.available);
         assertEq(uint8(q.route), uint8(RouteKind.Cctp));
         assertEq(uint8(q.reason), uint8(QuoteBlocker.ChainNotSupported));
         assertEq(q.netAmount, 0);
         assertEq(q.destinationAmount, 0);
 
-        RouteQuoteV2 memory v2 =
-            router.quoteV2(RouteKind.Cctp, address(usdc), AMOUNT, dest, STELLAR_DECIMALS);
+        RouteQuoteV2 memory v2 = router.quoteV2(RouteKind.Cctp, address(usdc), AMOUNT, dest, STELLAR_DECIMALS);
         assertFalse(v2.quote.available);
         assertEq(uint8(v2.quote.route), uint8(RouteKind.Cctp));
         assertEq(uint8(v2.quote.reason), uint8(QuoteBlocker.ChainNotSupported));
@@ -403,16 +396,38 @@ contract RouterQuoteTest is Fixture {
         if (!quoted) assertFalse(sent, "a refused quote must never become a working transfer");
     }
 
+    struct PreviewBalances {
+        uint256 aliceUsdc;
+        uint256 treasuryUsdc;
+        uint256 routerUsdc;
+        uint256 aliceNative;
+        uint256 routerNative;
+        uint256 cctpNative;
+    }
+
+    function _previewBalances() internal view returns (PreviewBalances memory b) {
+        b.aliceUsdc = usdc.balanceOf(alice);
+        b.treasuryUsdc = usdc.balanceOf(treasury);
+        b.routerUsdc = usdc.balanceOf(address(router));
+        b.aliceNative = alice.balance;
+        b.routerNative = address(router).balance;
+        b.cctpNative = address(cctpRail).balance;
+    }
+
+    function _assertPreviewBalances(PreviewBalances memory before) internal view {
+        assertEq(usdc.balanceOf(alice), before.aliceUsdc);
+        assertEq(usdc.balanceOf(treasury), before.treasuryUsdc);
+        assertEq(usdc.balanceOf(address(router)), before.routerUsdc);
+        assertEq(alice.balance, before.aliceNative);
+        assertEq(address(router).balance, before.routerNative);
+        assertEq(address(cctpRail).balance, before.cctpNative);
+    }
+
     function test_preview_calls_leave_balances_state_and_logs_unchanged() public {
         _enableRoute(RouteKind.Allbridge, false);
         vm.deal(alice, 1 ether);
 
-        uint256 aliceUsdcBefore = usdc.balanceOf(alice);
-        uint256 treasuryUsdcBefore = usdc.balanceOf(treasury);
-        uint256 routerUsdcBefore = usdc.balanceOf(address(router));
-        uint256 aliceNativeBefore = alice.balance;
-        uint256 routerNativeBefore = address(router).balance;
-        uint256 cctpNativeBefore = address(cctpRail).balance;
+        PreviewBalances memory before = _previewBalances();
 
         OutboundRequest memory cctpReq = _usdcRequest(AMOUNT);
         OutboundRequest memory disabledReq = _usdcRequest(AMOUNT);
@@ -434,7 +449,8 @@ contract RouterQuoteTest is Fixture {
         router.checkOutbound(cctpReq, 0, 0);
 
         Vm.Log[] memory logs = vm.getRecordedLogs();
-        assertEq(logs.length, 0, "preview paths must emit no logs");
+        // Preview paths must emit no logs.
+        assertEq(logs.length, 0);
         _assertNoWrites(address(router));
         _assertNoWrites(address(usdc));
         _assertNoWrites(address(cctpRail));
@@ -450,19 +466,14 @@ contract RouterQuoteTest is Fixture {
         assertEq(cctpBlocker, bytes4(0));
         assertEq(disabledBlocker, RouteDisabled.selector);
 
-        assertEq(usdc.balanceOf(alice), aliceUsdcBefore);
-        assertEq(usdc.balanceOf(treasury), treasuryUsdcBefore);
-        assertEq(usdc.balanceOf(address(router)), routerUsdcBefore);
-        assertEq(alice.balance, aliceNativeBefore);
-        assertEq(address(router).balance, routerNativeBefore);
-        assertEq(address(cctpRail).balance, cctpNativeBefore);
+        _assertPreviewBalances(before);
     }
 
     // -------------------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------------------
 
-    function _assertNoWrites(address target) internal {
+    function _assertNoWrites(address target) internal view {
         (, bytes32[] memory writes) = vm.accesses(target);
         assertEq(writes.length, 0, "preview paths must not write storage");
     }

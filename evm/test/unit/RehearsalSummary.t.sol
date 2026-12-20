@@ -2,12 +2,7 @@
 pragma solidity 0.8.28;
 
 import {RehearsalSummary} from "../../script/RehearsalSummary.sol";
-import {
-    OutboundRecord,
-    RouteKind,
-    RouteQuote,
-    TransferIntent
-} from "../../src/HyperionTypes.sol";
+import {OutboundRecord, RouteKind, RouteQuote, TransferIntent} from "../../src/HyperionTypes.sol";
 import {Fixture} from "../Fixture.sol";
 
 contract RehearsalSummaryTest is Fixture {
@@ -20,13 +15,12 @@ contract RehearsalSummaryTest is Fixture {
     }
 
     function test_signed_transfer_rehearsal_summary_prints_distinct_units_for_nonzero_quantities() public {
-        uint256 transferAmount = 1_000e6;
+        uint256 transferAmount = 1000e6;
         uint256 nativeGasBudget = 0.05 ether;
         uint256 relayerFee = 3e6;
 
-        RouteQuote memory quote = router.quote(
-            RouteKind.Cctp, address(usdc), transferAmount, _dest(G_ADDR), STELLAR_DECIMALS
-        );
+        RouteQuote memory quote =
+            router.quote(RouteKind.Cctp, address(usdc), transferAmount, _dest(G_ADDR), STELLAR_DECIMALS);
         assertTrue(quote.available);
         assertGt(quote.fee, 0, "protocol token fee must be nonzero");
 
@@ -73,8 +67,7 @@ contract RehearsalSummaryTest is Fixture {
 
         string memory gasLine = RehearsalSummary.formatNativeGasBudget(vm, example.nativeGasBudgetWei);
         string memory feeLine = RehearsalSummary.formatTokenFee(vm, example.tokenFeeRawUnits);
-        string memory amountLine =
-            RehearsalSummary.formatTransferAmount(vm, example.transferAmountRawUnits);
+        string memory amountLine = RehearsalSummary.formatTransferAmount(vm, example.transferAmountRawUnits);
 
         assertEq(
             gasLine,
@@ -91,8 +84,7 @@ contract RehearsalSummaryTest is Fixture {
         assertEq(
             amountLine,
             string.concat(
-                "transfer amount [type: token uint256, unit: raw-token-units] = ",
-                vm.toString(transferAmount)
+                "transfer amount [type: token uint256, unit: raw-token-units] = ", vm.toString(transferAmount)
             )
         );
     }

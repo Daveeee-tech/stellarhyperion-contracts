@@ -80,7 +80,7 @@ contract RouteCompatibilityReport is DeployConfig {
             bool paused = router.routePaused(route);
             bool supportsChain = false;
             if (adapterAddr != address(0)) {
-                try IRailAdapter(adapterAddr).supports(stellarChain) returns (bool ok) {
+                try IRailAdapter(adapterAddr).supportsChain(stellarChain) returns (bool ok) {
                     supportsChain = ok;
                 } catch {}
             }
@@ -101,7 +101,7 @@ contract RouteCompatibilityReport is DeployConfig {
         // Local Anvil fixtures never activate the production app; Stellar Testnet ITS/CCTP remains active.
         report.appActivated = false;
         report.readinessNote =
-            "EVM development readiness is local-fixture only; app activation remains gated.";
+        "EVM development readiness is local-fixture only; app activation remains gated.";
     }
 
     /// @notice Canonical router selectors exposed for quoting, validation, and outbound dispatch.
@@ -130,8 +130,7 @@ contract RouteCompatibilityReport is DeployConfig {
         for (uint256 i = 0; i < 4; ++i) {
             RouteStatus memory r = report.routes[i];
             console.log(
-                string.concat("  route ", _routeSlug(r.route)),
-                r.enabled && !r.paused ? "active" : "inactive"
+                string.concat("  route ", _routeSlug(r.route)), r.enabled && !r.paused ? "active" : "inactive"
             );
             console.log("    adapter             ", r.adapter);
             console.log("    supports chain      ", r.adapterSupportsChain);

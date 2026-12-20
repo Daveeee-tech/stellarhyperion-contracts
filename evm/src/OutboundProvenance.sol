@@ -371,6 +371,20 @@ contract OutboundProvenance is RouterActionValidator {
         // multiply and a widening of up to thirty eight decimal places both stay inside a word.
         if (amount > type(uint128).max) return _blocked(q, QuoteBlocker.NotRepresentable);
 
+        return _settleQuote(q, target, route, token, amount, cfg, destinationDecimals);
+    }
+
+    /// @dev Prices a rail-ready request and records the fee, net and destination amount.
+    /// Kept separate from `quote` to keep both functions within the stack budget.
+    function _settleQuote(
+        RouteQuote memory q,
+        IRouterQuoteState target,
+        RouteKind route,
+        address token,
+        uint256 amount,
+        TokenConfig memory cfg,
+        uint8 destinationDecimals
+    ) private view returns (RouteQuote memory) {
         uint256 fee = (amount * target.feeBps()) / AmountMath.BPS_DENOMINATOR;
         uint256 netRaw = amount - fee;
         // Only reachable if `MAX_FEE_BPS` were ever raised to ten thousand, the same way the

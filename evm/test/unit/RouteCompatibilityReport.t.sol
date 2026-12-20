@@ -16,9 +16,7 @@ contract RouteCompatibilityReportTest is Fixture {
         reporter = new RouteCompatibilityReport();
     }
 
-    function test_local_anvil_compatibility_report_distinguishes_dev_readiness_from_app_activation()
-        public
-    {
+    function test_local_anvil_compatibility_report_distinguishes_dev_readiness_from_app_activation() public {
         vm.chainId(31_337);
         vm.record();
         vm.recordLogs();

@@ -2577,6 +2577,19 @@ export const hyperionRouterAbi = [
   },
   {
     "type": "function",
+    "name": "TOKEN_RECOVERY_MANAGER",
+    "inputs": [],
+    "outputs": [
+      {
+        "name": "",
+        "type": "address",
+        "internalType": "contract ITokenRecoveryManager"
+      }
+    ],
+    "stateMutability": "view"
+  },
+  {
+    "type": "function",
     "name": "tokenConfig",
     "inputs": [
       {

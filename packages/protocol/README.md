@@ -342,7 +342,7 @@ because a checksum that only agrees with itself is not a checksum.
 
 ```bash
 npm install          # the committed lockfile is what CI installs
-npm run gen          # regenerate src/abi from ../../evm/out, after a forge build
+npm run gen          # regenerate src/abi from the Foundry build output, after a forge build
 npm run check        # format, lint, typecheck, test, build
 npm run release      # build, create a deterministic archive and provenance manifest
 npm run verify:archive -- path/to/hyperion-protocol-0.1.0.tgz

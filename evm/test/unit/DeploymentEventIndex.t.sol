@@ -14,6 +14,7 @@ import {MockIts} from "../mocks/MockIts.sol";
 import {MockTokenMessenger} from "../mocks/MockTokenMessenger.sol";
 
 contract DeploymentEventIndexTest is Test {
+    // solhint-disable-next-line function-max-lines
     function test_local_replay_indexes_initialization_events_by_role_and_creation_order() public {
         address admin = makeAddr("admin");
         address guardian = makeAddr("guardian");
@@ -29,12 +30,10 @@ contract DeploymentEventIndexTest is Test {
         vm.recordLogs();
 
         HyperionRouter localRouter = new HyperionRouter(admin, guardian, treasury, 30, 3600, 3600);
-        address provenanceStore = address(
-            uint160(uint256(keccak256(abi.encodePacked(hex"d694", address(localRouter), hex"01"))))
-        );
-        address recoveryManager = address(
-            uint160(uint256(keccak256(abi.encodePacked(hex"d694", address(localRouter), hex"02"))))
-        );
+        address provenanceStore =
+            address(uint160(uint256(keccak256(abi.encodePacked(hex"d694", address(localRouter), hex"01")))));
+        address recoveryManager =
+            address(uint160(uint256(keccak256(abi.encodePacked(hex"d694", address(localRouter), hex"02")))));
 
         CctpAdapter cctp = new CctpAdapter(address(localRouter), address(messenger), address(usdc), admin);
         vm.startPrank(admin);
@@ -53,38 +52,28 @@ contract DeploymentEventIndexTest is Test {
 
         DeploymentEventIndex.ContractRole[] memory roles = new DeploymentEventIndex.ContractRole[](5);
         roles[0] = DeploymentEventIndex.ContractRole({
-            role: "router",
-            account: address(localRouter),
-            creationOrder: 0
+            role: "router", account: address(localRouter), creationOrder: 0
         });
         roles[1] = DeploymentEventIndex.ContractRole({
-            role: "provenanceStore",
-            account: provenanceStore,
-            creationOrder: 1
+            role: "provenanceStore", account: provenanceStore, creationOrder: 1
         });
         roles[2] = DeploymentEventIndex.ContractRole({
-            role: "recoveryManager",
-            account: recoveryManager,
-            creationOrder: 2
+            role: "recoveryManager", account: recoveryManager, creationOrder: 2
         });
         roles[3] = DeploymentEventIndex.ContractRole({
-            role: "cctpAdapter",
-            account: address(cctp),
-            creationOrder: 3
+            role: "cctpAdapter", account: address(cctp), creationOrder: 3
         });
         roles[4] = DeploymentEventIndex.ContractRole({
-            role: "axelarAdapter",
-            account: address(axelar),
-            creationOrder: 4
+            role: "axelarAdapter", account: address(axelar), creationOrder: 4
         });
 
         DeploymentEventIndex.IndexedEvent[] memory indexedEvents =
             DeploymentEventIndex.indexInitializationEvents(logs, roles);
 
         // Router emits RoleGranted (admin), RoleGranted (guardian), ConfigChanged = 3 events.
-        // CctpAdapter emits OwnershipTransferred, MessageTransmitterSet, LaneConfigured = 3 events.
-        // AxelarItsAdapter emits OwnershipTransferred, PeerConfigured, TokenLinked = 3 events.
-        assertEq(indexedEvents.length, 9);
+        // CctpAdapter emits OwnershipTransferred, MessageTransmitterSet, LaneConfigured, LaneEnabled = 4 events.
+        // AxelarItsAdapter emits OwnershipTransferred, PeerConfigured, PeerEnabled, TokenLinked = 4 events.
+        assertEq(indexedEvents.length, 11);
 
         assertEq(indexedEvents[0].creationOrder, 0);
         assertEq(indexedEvents[0].role, "router");
@@ -97,18 +86,20 @@ contract DeploymentEventIndexTest is Test {
         assertEq(indexedEvents[3].eventName, "OwnershipTransferred");
         assertEq(indexedEvents[4].eventName, "MessageTransmitterSet");
         assertEq(indexedEvents[5].eventName, "LaneConfigured");
+        assertEq(indexedEvents[6].eventName, "LaneEnabled");
 
-        assertEq(indexedEvents[6].creationOrder, 4);
-        assertEq(indexedEvents[6].role, "axelarAdapter");
-        assertEq(indexedEvents[6].eventName, "OwnershipTransferred");
-        assertEq(indexedEvents[7].eventName, "PeerConfigured");
-        assertEq(indexedEvents[8].eventName, "TokenLinked");
+        assertEq(indexedEvents[7].creationOrder, 4);
+        assertEq(indexedEvents[7].role, "axelarAdapter");
+        assertEq(indexedEvents[7].eventName, "OwnershipTransferred");
+        assertEq(indexedEvents[8].eventName, "PeerConfigured");
+        assertEq(indexedEvents[9].eventName, "PeerEnabled");
+        assertEq(indexedEvents[10].eventName, "TokenLinked");
 
         string memory json = DeploymentEventIndex.toJson(vm, roles, indexedEvents);
         assertEq(vm.parseJsonUint(json, ".chainId"), block.chainid);
         assertEq(vm.parseJsonString(json, ".scope"), "local-replay-audit");
         assertEq(vm.parseJsonUint(json, ".roleCount"), 5);
-        assertEq(vm.parseJsonUint(json, ".eventCount"), 9);
+        assertEq(vm.parseJsonUint(json, ".eventCount"), 11);
         assertFalse(vm.keyExistsJson(json, ".status"), "index must not set deployment status");
         assertFalse(vm.keyExistsJson(json, ".deploymentStatus"), "index must not set deployment status");
     }
@@ -119,6 +110,13 @@ contract DeploymentEventIndexTest is Test {
 
         vm.chainId(1);
         vm.expectRevert("local replay only");
-        DeploymentEventIndex.indexInitializationEvents(logs, roles);
+        this.indexInitializationEventsExternally(logs, roles);
+    }
+
+    function indexInitializationEventsExternally(
+        Vm.Log[] memory logs,
+        DeploymentEventIndex.ContractRole[] memory roles
+    ) external view returns (DeploymentEventIndex.IndexedEvent[] memory) {
+        return DeploymentEventIndex.indexInitializationEvents(logs, roles);
     }
 }

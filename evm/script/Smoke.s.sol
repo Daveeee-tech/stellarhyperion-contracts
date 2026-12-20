@@ -155,7 +155,7 @@ contract Smoke is DeployConfig {
         console.log("The hook names the account that asked for the money. Deployment is routable.");
     }
 
-    function _printSignedRehearsal(Ctx memory ctx, RouteQuote memory quote) private view {
+    function _printSignedRehearsal(Ctx memory ctx, RouteQuote memory quote) private pure {
         uint256 localSignedGasBudgetWei = 0.01 ether;
         RehearsalSummary.printSignedTransferSummary(
             vm,

@@ -17,11 +17,7 @@ library RehearsalSummary {
         address transferToken;
     }
 
-    function formatNativeGasBudget(Vm vm, uint256 nativeGasBudgetWei)
-        internal
-        pure
-        returns (string memory)
-    {
+    function formatNativeGasBudget(Vm vm, uint256 nativeGasBudgetWei) internal pure returns (string memory) {
         return string.concat(
             "native gas budget [type: native uint256, unit: wei] = ", vm.toString(nativeGasBudgetWei)
         );

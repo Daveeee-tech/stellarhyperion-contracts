@@ -12,8 +12,7 @@ import {IHyperionRouter} from "../src/interfaces/IHyperionRouter.sol";
 /// Never sets deployment status and never contacts production endpoints.
 library DeploymentEventIndex {
     bytes32 private constant ROLE_GRANTED_TOPIC = keccak256("RoleGranted(bytes32,address,address)");
-    bytes32 private constant OWNERSHIP_TRANSFERRED_TOPIC =
-        keccak256("OwnershipTransferred(address,address)");
+    bytes32 private constant OWNERSHIP_TRANSFERRED_TOPIC = keccak256("OwnershipTransferred(address,address)");
 
     struct ContractRole {
         string role;
@@ -76,7 +75,9 @@ library DeploymentEventIndex {
         if (topic0 == IHyperionRouter.ActionQueued.selector) return "ActionQueued";
         if (topic0 == CctpAdapter.MessageTransmitterSet.selector) return "MessageTransmitterSet";
         if (topic0 == CctpAdapter.LaneConfigured.selector) return "LaneConfigured";
+        if (topic0 == CctpAdapter.LaneEnabled.selector) return "LaneEnabled";
         if (topic0 == AxelarItsAdapter.PeerConfigured.selector) return "PeerConfigured";
+        if (topic0 == AxelarItsAdapter.PeerEnabled.selector) return "PeerEnabled";
         if (topic0 == AxelarItsAdapter.TokenLinked.selector) return "TokenLinked";
         return "Unknown";
     }

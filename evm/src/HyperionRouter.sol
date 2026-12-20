@@ -197,7 +197,7 @@ contract HyperionRouter is IHyperionRouter, AccessControl, Pausable, ReentrancyG
     /// @notice Native refunds that could not be delivered in opt-in credit mode.
     mapping(address beneficiary => uint256 amount) public refundCredits;
 
-    ITokenRecoveryManager private immutable TOKEN_RECOVERY_MANAGER;
+    ITokenRecoveryManager public immutable TOKEN_RECOVERY_MANAGER;
 
     /// @param admin Holds every privileged power, all of them behind the timelock.
     /// @notice Wires up the router with its roles, its treasury, and its fee and timing limits.
@@ -1054,7 +1054,8 @@ contract HyperionRouter is IHyperionRouter, AccessControl, Pausable, ReentrancyG
         returns (uint64 windowDuration, uint64 currentWindowStart, uint64 nextWindowStart)
     {
         windowDuration = flowWindow;
-        (currentWindowStart, nextWindowStart) = FlowGuard.windowBounds(uint64(block.timestamp), windowDuration);
+        (currentWindowStart, nextWindowStart) =
+            FlowGuard.windowBounds(uint64(block.timestamp), windowDuration);
     }
 
     /// @notice How many claims have been parked since deployment.
